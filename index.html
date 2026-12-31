@@ -2,13 +2,10 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="description" content="極簡語音報秒碼錶，支援單圈紀錄、鍵盤操作與防休眠。" />
-  <title>極簡語音報秒碼錶</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>極簡語音報秒碼錶 (iOS 修正版)</title>
   <style>
     :root {
-      color-scheme: dark;
       --bg: #0f172a;
       --card: #1e293b;
       --card-hover: #334155;
@@ -16,6 +13,7 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --green: #10b981;
+      --green-dark: #059669;
       --amber: #f59e0b;
       --red: #ef4444;
       --border: #334155;
@@ -27,23 +25,14 @@
     }
 
     body {
-      min-height: 100vh;
       margin: 0;
-      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
-      background: var(--bg);
+      padding: 16px;
+      background-color: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
       display: flex;
       justify-content: center;
-    }
-
-    button, select {
-      font: inherit;
-    }
-
-    button:focus-visible, select:focus-visible, summary:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
+      min-height: 100vh;
     }
 
     .container {
@@ -63,57 +52,53 @@
     }
 
     h1 {
-      margin: 0;
       font-size: 1.2rem;
+      margin: 0;
       font-weight: 700;
       letter-spacing: 0.5px;
     }
 
-    .toggles, .laps-actions {
+    .toggles {
       display: flex;
       gap: 8px;
     }
 
     .chip {
-      min-height: 38px;
-      padding: 6px 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
       background: var(--card);
       color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       transition: background 0.15s, border-color 0.15s;
     }
 
     .chip.active {
-      border-color: var(--green);
       background: rgba(16, 185, 129, 0.2);
+      border-color: var(--green);
       color: #6ee7b7;
     }
 
-    .display-card, .settings-card, details, .laps-card {
-      border: 1px solid var(--border);
-      background: var(--card);
-    }
-
     .display-card {
-      padding: 24px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 20px;
+      padding: 24px 16px;
       text-align: center;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
     }
 
     .label {
-      margin-bottom: 6px;
-      color: var(--muted);
       font-size: 0.8rem;
+      color: var(--muted);
       letter-spacing: 1px;
       text-transform: uppercase;
+      margin-bottom: 6px;
     }
 
     .total-time {
@@ -123,40 +108,40 @@
       line-height: 1.05;
       letter-spacing: -1px;
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
     }
 
     .total-time .ms {
-      color: var(--accent);
       font-size: 0.52em;
+      color: var(--accent);
     }
 
     .current-lap {
       margin-top: 12px;
+      font-size: 1.05rem;
       color: var(--muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.05rem;
       font-variant-numeric: tabular-nums;
     }
 
     .current-lap strong {
       color: var(--amber);
+      font-weight: 700;
     }
 
     .status-badge {
       display: inline-block;
       margin-top: 10px;
-      padding: 3px 10px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--bg);
-      color: var(--muted);
       font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: var(--muted);
+      border: 1px solid var(--border);
     }
 
     .status-badge.running {
-      border-color: var(--green);
       color: #6ee7b7;
+      border-color: var(--green);
     }
 
     .controls {
@@ -166,20 +151,19 @@
     }
 
     button.btn {
-      min-height: 76px;
-      padding: 14px 12px;
+      border: none;
+      border-radius: 16px;
+      padding: 18px 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.08s, opacity 0.15s;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      border: 0;
-      border-radius: 16px;
-      color: #fff;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.08s, opacity 0.15s;
     }
 
     button.btn:active {
@@ -192,124 +176,172 @@
       opacity: 0.85;
     }
 
-    #startPauseBtn { background: var(--green); }
-    #startPauseBtn.running { background: var(--amber); color: var(--bg); }
-    #lapResetBtn { background: var(--card-hover); }
-    #lapResetBtn.lap-mode { background: var(--accent); color: var(--bg); }
+    #startPauseBtn {
+      background: var(--green);
+    }
+
+    #startPauseBtn.running {
+      background: var(--amber);
+      color: #0f172a;
+    }
+
+    #lapResetBtn {
+      background: #334155;
+    }
+
+    #lapResetBtn.lap-mode {
+      background: var(--accent);
+      color: #0f172a;
+    }
 
     .settings-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      border-radius: 16px;
     }
 
-    .settings-card label { color: var(--muted); font-size: 0.88rem; }
+    .settings-card label {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
 
     select {
-      min-width: 170px;
-      min-height: 38px;
-      flex: 1;
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
       background: var(--bg);
       color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
       font-size: 0.88rem;
+      flex: 1;
+      min-width: 170px;
     }
 
     .btn-sm {
-      min-height: 36px;
-      padding: 7px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
       background: var(--card-hover);
       color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .btn-sm:active { opacity: 0.8; }
-    .btn-danger { border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .btn-sm:active {
+      opacity: 0.8;
+    }
 
-    details, .laps-card {
-      padding: 12px 14px;
-      border-radius: 16px;
+    .btn-danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .voice-status {
+      width: 100%;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     details {
-      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
       font-size: 0.86rem;
+      color: var(--muted);
       line-height: 1.55;
     }
 
     summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      cursor: pointer;
       color: var(--text);
       font-weight: 600;
-      cursor: pointer;
       list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    summary::-webkit-details-marker { display: none; }
+    summary::-webkit-details-marker {
+      display: none;
+    }
 
     .key-grid {
-      margin: 10px 0;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
+      margin: 10px 0;
     }
 
     .key-item {
-      padding: 8px;
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      background: var(--bg);
+      padding: 8px;
       text-align: center;
     }
 
     .key-item span {
       display: block;
-      margin-bottom: 3px;
-      color: var(--muted);
       font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 3px;
     }
 
-    .key-item code { color: var(--accent); font-size: 0.8rem; font-weight: 700; }
+    .key-item code {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .laps-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
 
     .laps-header {
-      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 10px;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .laps-header h2 { margin: 0; font-size: 1rem; }
-    .laps-actions { gap: 6px; }
+    .laps-header h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .laps-actions {
+      display: flex;
+      gap: 6px;
+    }
 
     table {
       width: 100%;
       border-collapse: collapse;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.92rem;
       font-variant-numeric: tabular-nums;
+      font-size: 0.92rem;
     }
 
     th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 0.78rem;
       padding: 6px 4px;
       border-bottom: 1px solid var(--border);
-      color: var(--muted);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 0.78rem;
-      text-align: left;
     }
 
     td {
@@ -317,68 +349,55 @@
       border-bottom: 1px solid rgba(51, 65, 85, 0.5);
     }
 
-    tr:last-child td { border-bottom: 0; }
+    tr:last-child td {
+      border-bottom: none;
+    }
 
     .tag {
-      margin-left: 6px;
-      padding: 2px 6px;
-      border-radius: 6px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 6px;
       font-weight: 700;
     }
 
-    .tag-fast { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .tag-slow { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .tag-fast {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+
+    .tag-slow {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
 
     .empty-tip {
-      padding: 16px 0;
+      text-align: center;
       color: var(--muted);
       font-size: 0.85rem;
-      text-align: center;
-    }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    @media (max-width: 380px) {
-      body { padding-right: 12px; padding-left: 12px; }
-      .chip { padding-right: 9px; padding-left: 9px; font-size: 0.8rem; }
-      .total-time { font-size: clamp(2.8rem, 13vw, 3.2rem); }
-      .laps-actions { width: 100%; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+      padding: 16px 0;
     }
   </style>
 </head>
 <body>
-  <main class="container">
+  <div class="container">
     <header>
       <h1>語音報秒碼錶</h1>
       <div class="toggles">
-        <button id="wakeLockBtn" class="chip" type="button" aria-pressed="false">🌙 防休眠</button>
-        <button id="voiceToggleBtn" class="chip active" type="button" aria-pressed="true">🔊 語音開</button>
+        <button id="wakeLockBtn" class="chip" type="button">🌙 防休眠</button>
+        <button id="voiceToggleBtn" class="chip active" type="button">🔊 語音開</button>
       </div>
     </header>
 
-    <section class="display-card" aria-label="碼錶時間">
+    <section class="display-card">
       <div class="label">總時間 (TOTAL)</div>
-      <div class="total-time" id="totalDisplay" role="timer" aria-live="off">00:00<span class="ms">.00</span></div>
+      <div class="total-time" id="totalDisplay">00:00<span class="ms">.00</span></div>
       <div class="current-lap" id="lapDisplay">第 1 圈 <strong>00:00.00</strong></div>
-      <div class="status-badge" id="statusBadge" role="status">待命中</div>
+      <div class="status-badge" id="statusBadge">待命中</div>
     </section>
 
-    <section class="controls" aria-label="碼錶控制">
+    <section class="controls">
       <button id="lapResetBtn" class="btn" type="button">
         <span>重置</span>
         <small>R</small>
@@ -396,346 +415,403 @@
         <option value="both">單圈 + 總時間</option>
       </select>
       <button id="testVoiceBtn" class="btn-sm" type="button">測試語音</button>
+      <div class="voice-status" id="voiceStatus">語音引擎偵測中...（iPhone 請先關閉靜音鍵並點一次「測試語音」）</div>
     </section>
 
     <details>
       <summary>
         <span>🎮 實體音量鍵 / Key Mapper 設定說明</span>
-        <span aria-hidden="true">▼</span>
+        <span>▼</span>
       </summary>
       <p style="margin: 10px 0 6px;">
-        基於安全限制，手機瀏覽器無法直接攔截系統硬體的音量加減鍵。Android 可搭配 Key Mapper，將音量鍵設定為鍵盤按鍵，再讓瀏覽器接收下列按鍵。請先確認手機與瀏覽器允許相關輔助功能。
+        基於安全限制，手機瀏覽器無法直接攔截系統硬體的音量加減鍵。建議搭配 <strong>Key Mapper</strong>（或外接藍牙／USB-C 小鍵盤）將實體按鍵映射為以下按鍵代碼：
       </p>
       <div class="key-grid">
-        <div class="key-item"><span>開始 / 暫停</span><code>Space / ↑ / Enter</code></div>
-        <div class="key-item"><span>單圈 / 暫停時重置</span><code>↓</code></div>
-        <div class="key-item"><span>重置</span><code>R</code></div>
+        <div class="key-item">
+          <span>開始 / 暫停</span>
+          <code>↑ / Space / Enter</code>
+        </div>
+        <div class="key-item">
+          <span>計圈 + 報秒</span>
+          <code>↓ / Tab / L</code>
+        </div>
+        <div class="key-item">
+          <span>歸零重置</span>
+          <code>R</code>
+        </div>
       </div>
-      <p style="margin: 6px 0 0;">部分手機會保留音量鍵的系統功能；若瀏覽器沒有收到按鍵，請直接使用畫面上的按鈕。</p>
+      <p style="margin: 6px 0 0; font-size: 0.8rem;">
+        ※ iPhone 提醒：首次使用時請務必<strong>用手指直接點擊螢幕</strong>上的「測試語音」或「開始」按鈕，以解除 iOS Safari 的自動播放限制；且確認未開啟側邊靜音開關。
+      </p>
     </details>
 
     <section class="laps-card">
       <div class="laps-header">
-        <h2>圈數紀錄</h2>
+        <h2 id="lapsTitle">計圈紀錄 (0)</h2>
         <div class="laps-actions">
-          <button id="exportBtn" class="btn-sm" type="button" disabled>匯出 CSV</button>
-          <button id="clearLapsBtn" class="btn-sm btn-danger" type="button" disabled>清除紀錄</button>
+          <button id="exportCsvBtn" class="btn-sm" type="button">匯出 CSV</button>
+          <button id="clearBtn" class="btn-sm btn-danger" type="button">歸零清除</button>
         </div>
       </div>
-      <div id="emptyTip" class="empty-tip">開始計時後，按「單圈」即可記錄圈數。</div>
-      <div id="lapsTableWrap" hidden>
-        <table>
-          <caption class="sr-only">碼錶單圈與累計時間</caption>
-          <thead>
-            <tr><th scope="col">圈數</th><th scope="col">單圈時間</th><th scope="col">總時間</th></tr>
-          </thead>
-          <tbody id="lapsBody"></tbody>
-        </table>
+      <div id="lapsContainer">
+        <div class="empty-tip">尚未有任何計圈紀錄</div>
       </div>
     </section>
-  </main>
+  </div>
 
   <script>
-    (() => {
-      const $ = (id) => document.getElementById(id);
-      const totalDisplay = $("totalDisplay");
-      const lapDisplay = $("lapDisplay");
-      const statusBadge = $("statusBadge");
-      const startPauseBtn = $("startPauseBtn");
-      const lapResetBtn = $("lapResetBtn");
-      const voiceToggleBtn = $("voiceToggleBtn");
-      const wakeLockBtn = $("wakeLockBtn");
-      const speechMode = $("speechMode");
-      const lapsBody = $("lapsBody");
-      const lapsTableWrap = $("lapsTableWrap");
-      const emptyTip = $("emptyTip");
-      const clearLapsBtn = $("clearLapsBtn");
-      const exportBtn = $("exportBtn");
+    let isRunning = false;
+    let startTime = 0;
+    let elapsedBeforePause = 0;
+    let lastLapTotal = 0;
+    let rafId = null;
+    let laps = [];
+    let voiceEnabled = true;
+    let wakeLockEnabled = false;
+    let wakeLockObj = null;
 
-      let running = false;
-      let startedAt = 0;
-      let accumulated = 0;
-      let lastLapAt = 0;
-      let frameId = 0;
-      let laps = [];
-      let voiceEnabled = true;
-      let wakeLock = null;
-      let wakeLockRequested = false;
-      let lastAnnouncedSecond = -1;
+    // iOS Safari 語音修正相關變數
+    let selectedVoice = null;
+    let ttsUnlocked = false;
+    let speakTimer = null;
 
-      const formatTime = (milliseconds) => {
-        const centiseconds = Math.floor(Math.max(0, milliseconds) / 10);
-        const minutes = Math.floor(centiseconds / 6000);
-        const seconds = Math.floor((centiseconds % 6000) / 100);
-        const fraction = centiseconds % 100;
-        return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${String(fraction).padStart(2, "0")}`;
+    const totalDisplay = document.getElementById("totalDisplay");
+    const lapDisplay = document.getElementById("lapDisplay");
+    const statusBadge = document.getElementById("statusBadge");
+    const startPauseBtn = document.getElementById("startPauseBtn");
+    const lapResetBtn = document.getElementById("lapResetBtn");
+    const voiceToggleBtn = document.getElementById("voiceToggleBtn");
+    const wakeLockBtn = document.getElementById("wakeLockBtn");
+    const speechModeSelect = document.getElementById("speechMode");
+    const testVoiceBtn = document.getElementById("testVoiceBtn");
+    const voiceStatus = document.getElementById("voiceStatus");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const lapsTitle = document.getElementById("lapsTitle");
+    const lapsContainer = document.getElementById("lapsContainer");
+
+    function pad(n, len = 2) {
+      return String(n).padStart(len, "0");
+    }
+
+    function formatTimeParts(ms) {
+      const totalCentis = Math.floor(ms / 10);
+      const cs = totalCentis % 100;
+      const totalSecs = Math.floor(totalCentis / 100);
+      const s = totalSecs % 60;
+      const m = Math.floor(totalSecs / 60);
+      return {
+        mmss: `${pad(m)}:${pad(s)}`,
+        cs: pad(cs),
+        full: `${pad(m)}:${pad(s)}.${pad(cs)}`
       };
+    }
 
-      const renderTime = (element, milliseconds) => {
-        const [main, fraction] = formatTime(milliseconds).split(".");
-        element.replaceChildren(document.createTextNode(main));
-        const span = document.createElement("span");
-        span.className = "ms";
-        span.textContent = `.${fraction}`;
-        element.append(span);
-      };
+    function formatForSpeech(ms) {
+      const totalSecs = ms / 1000;
+      if (totalSecs < 60) {
+        return `${totalSecs.toFixed(1)} 秒`;
+      }
+      const m = Math.floor(totalSecs / 60);
+      const s = (totalSecs % 60).toFixed(1);
+      return `${m} 分 ${s} 秒`;
+    }
 
-      const elapsedTime = () => accumulated + (running ? performance.now() - startedAt : 0);
+    // 主動偵測並鎖定 iOS / Android 可用的繁體中文語音物件
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) {
+        voiceStatus.textContent = "此瀏覽器不支援語音合成 (TTS)";
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return;
 
-      const render = () => {
-        const total = elapsedTime();
-        renderTime(totalDisplay, total);
-        renderTime(lapDisplay.querySelector("strong"), total - lastLapAt);
-        if (running) {
-          const wholeSecond = Math.floor(total / 1000);
-          if (voiceEnabled && wholeSecond > lastAnnouncedSecond) {
-            if (lastAnnouncedSecond >= 0) speak(`${wholeSecond} 秒`);
-            lastAnnouncedSecond = wholeSecond;
-          } else if (wholeSecond > lastAnnouncedSecond) {
-            lastAnnouncedSecond = wholeSecond;
-          }
-          frameId = requestAnimationFrame(render);
-        }
-      };
+      // 依序尋找台灣繁中 -> 香港繁中 -> 其他中文
+      selectedVoice =
+        voices.find(v => v.lang.toLowerCase() === "zh-tw" || v.lang.toLowerCase() === "zh_tw") ||
+        voices.find(v => v.lang.toLowerCase().startsWith("zh-hant")) ||
+        voices.find(v => v.lang.toLowerCase().startsWith("zh-hk")) ||
+        voices.find(v => v.lang.toLowerCase().startsWith("zh")) ||
+        null;
 
-      const speak = (text, force = false) => {
-        if ((!voiceEnabled && !force) || !("speechSynthesis" in window)) return;
+      if (selectedVoice) {
+        voiceStatus.textContent = `目前語音：${selectedVoice.name} (${selectedVoice.lang})`;
+      } else {
+        voiceStatus.textContent = "未偵測到中文語音包（請至系統設定下載中文語音）";
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+    }
+
+    // 針對 iOS Safari 的首次觸控解鎖
+    function unlockTTS() {
+      if (ttsUnlocked || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.resume();
+        const silentUtter = new SpeechSynthesisUtterance("");
+        silentUtter.volume = 0;
+        window.speechSynthesis.speak(silentUtter);
+        ttsUnlocked = true;
+      } catch (e) {
+        console.warn("Unlock TTS failed:", e);
+      }
+    }
+
+    // 相容 iOS Safari 的安全播放函數
+    function speak(text) {
+      if (!voiceEnabled || !("speechSynthesis" in window)) return;
+      try {
+        if (!selectedVoice) loadVoices();
+        if (speakTimer) clearTimeout(speakTimer);
+
         window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "zh-TW";
-        utterance.rate = 1.05;
-        window.speechSynthesis.speak(utterance);
-      };
+        window.speechSynthesis.resume();
 
-      const setStatus = (text, isRunning = false) => {
-        statusBadge.textContent = text;
-        statusBadge.classList.toggle("running", isRunning);
-      };
-
-      const toggleRunning = () => {
-        if (running) {
-          accumulated += performance.now() - startedAt;
-          running = false;
-          cancelAnimationFrame(frameId);
-          render();
-          startPauseBtn.querySelector("span").textContent = "繼續";
-          startPauseBtn.classList.remove("running");
-          setStatus("已暫停");
-          return;
-        }
-        startedAt = performance.now();
-        running = true;
-        lastAnnouncedSecond = Math.floor(accumulated / 1000);
-        startPauseBtn.querySelector("span").textContent = "暫停";
-        startPauseBtn.classList.add("running");
-        setStatus("計時中", true);
-        render();
-      };
-
-      const renderLaps = () => {
-        lapsBody.replaceChildren();
-        const lapTimes = laps.map((lap) => lap.duration);
-        const fastest = lapTimes.length > 1 ? Math.min(...lapTimes) : -1;
-        const slowest = lapTimes.length > 1 ? Math.max(...lapTimes) : -1;
-
-        for (const lap of laps) {
-          const row = document.createElement("tr");
-          const numberCell = document.createElement("td");
-          const durationCell = document.createElement("td");
-          const totalCell = document.createElement("td");
-          numberCell.textContent = String(lap.number);
-          durationCell.append(document.createTextNode(formatTime(lap.duration)));
-          if (lapTimes.length > 1 && lap.duration === fastest) {
-            const tag = document.createElement("span");
-            tag.className = "tag tag-fast";
-            tag.textContent = "最快";
-            durationCell.append(tag);
-          } else if (lapTimes.length > 1 && lap.duration === slowest) {
-            const tag = document.createElement("span");
-            tag.className = "tag tag-slow";
-            tag.textContent = "最慢";
-            durationCell.append(tag);
+        // 延遲 50ms 再播放，避開 iOS Safari cancel() 後立刻 speak() 被吞字的 Bug
+        speakTimer = setTimeout(() => {
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = selectedVoice ? selectedVoice.lang : "zh-TW";
+          if (selectedVoice) {
+            utter.voice = selectedVoice;
           }
-          totalCell.textContent = formatTime(lap.total);
-          row.append(numberCell, durationCell, totalCell);
-          lapsBody.append(row);
-        }
+          utter.rate = 1.15;
+          utter.volume = 1.0;
 
-        const hasLaps = laps.length > 0;
-        emptyTip.hidden = hasLaps;
-        lapsTableWrap.hidden = !hasLaps;
-        clearLapsBtn.disabled = !hasLaps;
-        exportBtn.disabled = !hasLaps;
-      };
+          // iOS Safari 有時會在唸長句途中暫停，保持 resume
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+          window.speechSynthesis.speak(utter);
+        }, 50);
+      } catch (e) {
+        console.warn("TTS error:", e);
+      }
+    }
 
-      const recordLap = () => {
-        const total = elapsedTime();
-        const duration = total - lastLapAt;
-        const number = laps.length + 1;
-        laps.push({ number, duration, total });
-        lastLapAt = total;
-        lapDisplay.firstChild.textContent = `第 ${number + 1} 圈 `;
-        render();
-        renderLaps();
-        const spokenLap = `${number} 圈，${Math.floor(duration / 1000)} 秒`;
-        speak(speechMode.value === "both"
-          ? `${spokenLap}，總時間 ${formatTime(total)}`
-          : `${Math.floor(duration / 1000)} 秒`);
-      };
+    function getCurrentElapsed() {
+      return isRunning ? elapsedBeforePause + (performance.now() - startTime) : elapsedBeforePause;
+    }
 
-      const reset = () => {
-        running = false;
-        cancelAnimationFrame(frameId);
-        accumulated = 0;
-        startedAt = 0;
-        lastLapAt = 0;
-        lastAnnouncedSecond = -1;
-        laps = [];
-        startPauseBtn.querySelector("span").textContent = "開始";
+    function updateDisplay() {
+      const total = getCurrentElapsed();
+      const lapTime = total - lastLapTotal;
+      const tParts = formatTimeParts(total);
+      const lParts = formatTimeParts(lapTime);
+
+      totalDisplay.innerHTML = `${tParts.mmss}<span class="ms">.${tParts.cs}</span>`;
+      lapDisplay.innerHTML = `第 ${laps.length + 1} 圈 <strong>${lParts.full}</strong>`;
+
+      if (isRunning) {
+        rafId = requestAnimationFrame(updateDisplay);
+      }
+    }
+
+    function updateButtons() {
+      if (isRunning) {
+        startPauseBtn.classList.add("running");
+        startPauseBtn.innerHTML = `<span>暫停</span><small>Space / ↑ / Enter</small>`;
+        lapResetBtn.classList.add("lap-mode");
+        lapResetBtn.innerHTML = `<span>計圈 + 報秒</span><small>↓ / Tab / L</small>`;
+        statusBadge.textContent = "計時中";
+        statusBadge.classList.add("running");
+      } else {
         startPauseBtn.classList.remove("running");
-        lapResetBtn.querySelector("span").textContent = "重置";
-        lapResetBtn.querySelector("small").textContent = "R";
+        const label = elapsedBeforePause > 0 ? "繼續" : "開始";
+        startPauseBtn.innerHTML = `<span>${label}</span><small>Space / ↑ / Enter</small>`;
         lapResetBtn.classList.remove("lap-mode");
-        lapDisplay.firstChild.textContent = "第 1 圈 ";
-        setStatus("待命中");
-        render();
-        renderLaps();
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      };
+        lapResetBtn.innerHTML = `<span>重置</span><small>R</small>`;
+        statusBadge.textContent = elapsedBeforePause > 0 ? "已暫停" : "待命中";
+        statusBadge.classList.remove("running");
+      }
+    }
 
-      const handleLapReset = () => {
-        if (running) {
-          recordLap();
-        } else if (accumulated > 0 || laps.length > 0) {
-          reset();
-        }
-      };
+    async function requestWakeLock() {
+      if (!("wakeLock" in navigator)) return;
+      try {
+        wakeLockObj = await navigator.wakeLock.request("screen");
+        wakeLockEnabled = true;
+        wakeLockBtn.classList.add("active");
+      } catch (e) {
+        console.warn("WakeLock failed:", e);
+      }
+    }
 
-      const updateLapResetButton = () => {
-        lapResetBtn.querySelector("span").textContent = running ? "單圈" : "重置";
-        lapResetBtn.querySelector("small").textContent = running ? "↓" : "R";
-        lapResetBtn.classList.toggle("lap-mode", running);
-      };
+    function releaseWakeLock() {
+      if (wakeLockObj) {
+        wakeLockObj.release();
+        wakeLockObj = null;
+      }
+      wakeLockEnabled = false;
+      wakeLockBtn.classList.remove("active");
+    }
 
-      const releaseWakeLock = async () => {
-        if (wakeLock) {
-          const lock = wakeLock;
-          wakeLock = null;
-          await lock.release();
-        }
-        wakeLockBtn.classList.remove("active");
-        wakeLockBtn.setAttribute("aria-pressed", "false");
-        wakeLockBtn.textContent = "🌙 防休眠";
-      };
+    function toggleStartPause() {
+      unlockTTS();
+      if (!isRunning) {
+        startTime = performance.now();
+        isRunning = true;
+        if (!wakeLockEnabled) requestWakeLock();
+        updateButtons();
+        updateDisplay();
+        speak(elapsedBeforePause === 0 ? "開始" : "繼續");
+      } else {
+        elapsedBeforePause = getCurrentElapsed();
+        isRunning = false;
+        cancelAnimationFrame(rafId);
+        updateButtons();
+        updateDisplay();
+        speak("暫停");
+      }
+    }
 
-      const requestWakeLock = async () => {
-        if (!("wakeLock" in navigator)) {
-          setStatus("此瀏覽器不支援防休眠");
-          return;
-        }
-        try {
-          wakeLock = await navigator.wakeLock.request("screen");
-          wakeLock.addEventListener("release", () => {
-            wakeLock = null;
-            if (wakeLockRequested) {
-              wakeLockBtn.classList.remove("active");
-              wakeLockBtn.setAttribute("aria-pressed", "false");
-              wakeLockBtn.textContent = "🌙 防休眠";
-            }
-          }, { once: true });
-          wakeLockBtn.classList.add("active");
-          wakeLockBtn.setAttribute("aria-pressed", "true");
-          wakeLockBtn.textContent = "☀️ 防休眠中";
-        } catch (error) {
-          wakeLockRequested = false;
-          setStatus(`無法啟用防休眠：${error.message}`);
-          wakeLockBtn.classList.remove("active");
-          wakeLockBtn.setAttribute("aria-pressed", "false");
-        }
-      };
+    function recordLap() {
+      if (!isRunning) return;
+      unlockTTS();
+      const total = getCurrentElapsed();
+      const lapTime = total - lastLapTotal;
+      lastLapTotal = total;
 
-      startPauseBtn.addEventListener("click", () => {
-        toggleRunning();
-        updateLapResetButton();
-      });
-
-      lapResetBtn.addEventListener("click", handleLapReset);
-
-      voiceToggleBtn.addEventListener("click", () => {
-        voiceEnabled = !voiceEnabled;
-        voiceToggleBtn.classList.toggle("active", voiceEnabled);
-        voiceToggleBtn.setAttribute("aria-pressed", String(voiceEnabled));
-        voiceToggleBtn.textContent = voiceEnabled ? "🔊 語音開" : "🔇 語音關";
-        if (!voiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
-      });
-
-      $("testVoiceBtn").addEventListener("click", () => {
-        if (!("speechSynthesis" in window)) {
-          setStatus("此瀏覽器不支援語音播報");
-          return;
-        }
-        speak("語音測試，一秒，兩秒，三秒", true);
-        setStatus("語音測試中");
-      });
-
-      wakeLockBtn.addEventListener("click", async () => {
-        wakeLockRequested = !wakeLockRequested;
-        if (wakeLockRequested) await requestWakeLock();
-        else await releaseWakeLock();
-      });
-
-      document.addEventListener("visibilitychange", async () => {
-        if (document.visibilityState === "visible" && wakeLockRequested && !wakeLock) {
-          await requestWakeLock();
-        }
-      });
-
-      $("clearLapsBtn").addEventListener("click", () => {
-        laps = [];
-        lastLapAt = elapsedTime();
-        lapDisplay.firstChild.textContent = "第 1 圈 ";
-        render();
-        renderLaps();
-      });
-
-      exportBtn.addEventListener("click", () => {
-        const rows = [["圈數", "單圈時間", "總時間"], ...laps.map((lap) => [
-          lap.number,
-          formatTime(lap.duration),
-          formatTime(lap.total)
-        ])];
-        const csv = `\uFEFF${rows.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\r\n")}`;
-        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "stopwatch-laps.csv";
-        link.click();
-        URL.revokeObjectURL(url);
-      });
-
-      document.addEventListener("keydown", (event) => {
-        const target = event.target;
-        if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(target.tagName))) return;
-        if (event.code === "Space" || event.code === "ArrowUp" || event.code === "Enter") {
-          event.preventDefault();
-          toggleRunning();
-          updateLapResetButton();
-        } else if (event.code === "ArrowDown") {
-          event.preventDefault();
-          handleLapReset();
-        } else if (event.key.toLowerCase() === "r") {
-          event.preventDefault();
-          reset();
-        }
-      });
-
-      window.addEventListener("beforeunload", () => {
-        if (wakeLock) void wakeLock.release();
-      });
-
-      render();
+      const lapNumber = laps.length + 1;
+      laps.push({ num: lapNumber, lapMs: lapTime, totalMs: total });
       renderLaps();
-    })();
+      updateDisplay();
+
+      const lapSpeech = formatForSpeech(lapTime);
+      if (speechModeSelect.value === "both") {
+        speak(`第 ${lapNumber} 圈，${lapSpeech}，總時間 ${formatForSpeech(total)}`);
+      } else {
+        speak(`${lapSpeech}`);
+      }
+    }
+
+    function resetAll() {
+      isRunning = false;
+      cancelAnimationFrame(rafId);
+      elapsedBeforePause = 0;
+      lastLapTotal = 0;
+      laps = [];
+      releaseWakeLock();
+      updateButtons();
+      updateDisplay();
+      renderLaps();
+    }
+
+    function renderLaps() {
+      lapsTitle.textContent = `計圈紀錄 (${laps.length})`;
+      if (laps.length === 0) {
+        lapsContainer.innerHTML = `<div class="empty-tip">尚未有任何計圈紀錄</div>`;
+        return;
+      }
+
+      let minMs = Infinity;
+      let maxMs = -Infinity;
+      if (laps.length >= 2) {
+        for (const l of laps) {
+          if (l.lapMs < minMs) minMs = l.lapMs;
+          if (l.lapMs > maxMs) maxMs = l.lapMs;
+        }
+      }
+
+      const rows = [...laps].reverse().map(l => {
+        let badge = "";
+        if (laps.length >= 2) {
+          if (l.lapMs === minMs) badge = `<span class="tag tag-fast">最快</span>`;
+          else if (l.lapMs === maxMs) badge = `<span class="tag tag-slow">最慢</span>`;
+        }
+        return `
+          <tr>
+            <td>#${l.num}${badge}</td>
+            <td>${formatTimeParts(l.lapMs).full}</td>
+            <td>${formatTimeParts(l.totalMs).full}</td>
+          </tr>
+        `;
+      }).join("");
+
+      lapsContainer.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>圈數</th>
+              <th>單圈時間</th>
+              <th>累計時間</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function exportCsv() {
+      if (laps.length === 0) {
+        alert("目前沒有計圈紀錄可匯出");
+        return;
+      }
+      let csv = "\uFEFF圈數,單圈時間,累計時間\n";
+      for (const l of laps) {
+        csv += `${l.num},${formatTimeParts(l.lapMs).full},${formatTimeParts(l.totalMs).full}\n`;
+      }
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `stopwatch-laps-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event listeners
+    startPauseBtn.addEventListener("click", toggleStartPause);
+
+    lapResetBtn.addEventListener("click", () => {
+      if (isRunning) recordLap();
+      else resetAll();
+    });
+
+    voiceToggleBtn.addEventListener("click", () => {
+      voiceEnabled = !voiceEnabled;
+      voiceToggleBtn.classList.toggle("active", voiceEnabled);
+      voiceToggleBtn.textContent = voiceEnabled ? "🔊 語音開" : "🔇 語音關";
+    });
+
+    wakeLockBtn.addEventListener("click", () => {
+      if (wakeLockEnabled) releaseWakeLock();
+      else requestWakeLock();
+    });
+
+    testVoiceBtn.addEventListener("click", () => {
+      unlockTTS();
+      loadVoices();
+      speak("語音測試正常，準備開始計時");
+    });
+
+    exportCsvBtn.addEventListener("click", exportCsv);
+    clearBtn.addEventListener("click", resetAll);
+
+    // Keyboard & Key Mapper support
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+      const key = e.key;
+
+      if (key === " " || key === "Enter" || key === "ArrowUp") {
+        e.preventDefault();
+        toggleStartPause();
+      } else if (key === "ArrowDown" || key === "Tab" || key.toLowerCase() === "l") {
+        e.preventDefault();
+        if (isRunning) recordLap();
+      } else if (key.toLowerCase() === "r") {
+        e.preventDefault();
+        if (!isRunning) resetAll();
+      }
+    });
+
+    // Initial render
+    updateButtons();
+    updateDisplay();
   </script>
 </body>
 </html>
