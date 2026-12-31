@@ -200,15 +200,22 @@
       border-radius: 16px;
       padding: 12px 14px;
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setting-row {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
     }
 
-    .settings-card label {
+    .setting-row label {
       font-size: 0.88rem;
       color: var(--muted);
+      white-space: nowrap;
     }
 
     select {
@@ -220,6 +227,29 @@
       font-size: 0.88rem;
       flex: 1;
       min-width: 170px;
+    }
+
+    .rate-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .rate-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 44px;
+      text-align: right;
     }
 
     .btn-sm {
@@ -409,12 +439,23 @@
     </section>
 
     <section class="settings-card">
-      <label for="speechMode">播報內容</label>
-      <select id="speechMode">
-        <option value="lap">僅報單圈秒數（簡短俐落）</option>
-        <option value="both">單圈 + 總時間</option>
-      </select>
-      <button id="testVoiceBtn" class="btn-sm" type="button">測試語音</button>
+      <div class="setting-row">
+        <label for="speechMode">播報內容</label>
+        <select id="speechMode">
+          <option value="lap">僅報單圈秒數（簡短俐落）</option>
+          <option value="both">單圈 + 總時間</option>
+        </select>
+        <button id="testVoiceBtn" class="btn-sm" type="button">測試語音</button>
+      </div>
+
+      <div class="setting-row">
+        <label for="speechRate">語音速度</label>
+        <div class="rate-control">
+          <input id="speechRate" type="range" min="0.5" max="2.0" step="0.05" value="1.15" />
+          <span class="rate-value" id="rateValue">1.15x</span>
+        </div>
+      </div>
+
       <div class="voice-status" id="voiceStatus">語音引擎偵測中...（iPhone 請先關閉靜音鍵並點一次「測試語音」）</div>
     </section>
 
@@ -483,12 +524,27 @@
     const voiceToggleBtn = document.getElementById("voiceToggleBtn");
     const wakeLockBtn = document.getElementById("wakeLockBtn");
     const speechModeSelect = document.getElementById("speechMode");
+    const speechRateInput = document.getElementById("speechRate");
+    const rateValue = document.getElementById("rateValue");
     const testVoiceBtn = document.getElementById("testVoiceBtn");
     const voiceStatus = document.getElementById("voiceStatus");
     const exportCsvBtn = document.getElementById("exportCsvBtn");
     const clearBtn = document.getElementById("clearBtn");
     const lapsTitle = document.getElementById("lapsTitle");
     const lapsContainer = document.getElementById("lapsContainer");
+
+    // 載入已儲存的語速設定
+    const savedRate = localStorage.getItem("stopwatch_speech_rate");
+    if (savedRate) {
+      speechRateInput.value = savedRate;
+      rateValue.textContent = `${parseFloat(savedRate).toFixed(2)}x`;
+    }
+
+    speechRateInput.addEventListener("input", () => {
+      const val = parseFloat(speechRateInput.value).toFixed(2);
+      rateValue.textContent = `${val}x`;
+      localStorage.setItem("stopwatch_speech_rate", val);
+    });
 
     function pad(n, len = 2) {
       return String(n).padStart(len, "0");
@@ -526,7 +582,6 @@
       const voices = window.speechSynthesis.getVoices();
       if (!voices || voices.length === 0) return;
 
-      // 依序尋找台灣繁中 -> 香港繁中 -> 其他中文
       selectedVoice =
         voices.find(v => v.lang.toLowerCase() === "zh-tw" || v.lang.toLowerCase() === "zh_tw") ||
         voices.find(v => v.lang.toLowerCase().startsWith("zh-hant")) ||
@@ -548,7 +603,6 @@
       }
     }
 
-    // 針對 iOS Safari 的首次觸控解鎖
     function unlockTTS() {
       if (ttsUnlocked || !("speechSynthesis" in window)) return;
       try {
@@ -562,7 +616,6 @@
       }
     }
 
-    // 相容 iOS Safari 的安全播放函數
     function speak(text) {
       if (!voiceEnabled || !("speechSynthesis" in window)) return;
       try {
@@ -572,17 +625,17 @@
         window.speechSynthesis.cancel();
         window.speechSynthesis.resume();
 
-        // 延遲 50ms 再播放，避開 iOS Safari cancel() 後立刻 speak() 被吞字的 Bug
+        const currentRate = parseFloat(speechRateInput.value) || 1.15;
+
         speakTimer = setTimeout(() => {
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = selectedVoice ? selectedVoice.lang : "zh-TW";
           if (selectedVoice) {
             utter.voice = selectedVoice;
           }
-          utter.rate = 1.15;
+          utter.rate = currentRate;
           utter.volume = 1.0;
 
-          // iOS Safari 有時會在唸長句途中暫停，保持 resume
           if (window.speechSynthesis.paused) {
             window.speechSynthesis.resume();
           }
