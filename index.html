@@ -408,6 +408,107 @@
       font-size: 0.85rem;
       padding: 16px 0;
     }
+
+    .custom-keys-footer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .custom-keys-toggle-btn {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .custom-keys-toggle-btn:hover {
+      background: var(--card-hover);
+    }
+
+    .custom-keys-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .custom-keys-panel.open {
+      display: flex;
+    }
+
+    .key-bind-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .key-bind-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .key-bind-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .key-bind-current {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
+    }
+
+    .btn-bind {
+      background: var(--card-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-bind.listening {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--amber);
+      color: #fcd34d;
+      animation: pulse 1.1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    .bind-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
@@ -470,15 +571,15 @@
       <div class="key-grid">
         <div class="key-item">
           <span>開始 / 暫停</span>
-          <code>↑ / Space / Enter</code>
+          <code id="infoStartKey">Space / ↑ / Enter</code>
         </div>
         <div class="key-item">
           <span>計圈 + 報秒</span>
-          <code>↓ / Tab / L</code>
+          <code id="infoLapKey">↓ / Tab / L</code>
         </div>
         <div class="key-item">
           <span>歸零重置</span>
-          <code>R</code>
+          <code id="infoResetKey">R</code>
         </div>
       </div>
       <p style="margin: 6px 0 0; font-size: 0.8rem;">
@@ -496,6 +597,48 @@
       </div>
       <div id="lapsContainer">
         <div class="empty-tip">尚未有任何計圈紀錄</div>
+      </div>
+    </section>
+
+    <section class="custom-keys-footer">
+      <button id="toggleKeyConfigBtn" class="custom-keys-toggle-btn" type="button">
+        <span>⌨️ 自定義開始 / 計圈按鍵（支援藍牙鍵盤）</span>
+        <span id="keyConfigArrow">▼</span>
+      </button>
+
+      <div id="customKeysPanel" class="custom-keys-panel">
+        <div class="bind-hint">
+          點擊右側「設定按鍵」後，直接按下你的藍牙外接鍵盤按鍵即可擷取綁定（按 Esc 取消當次偵測）。設定會自動記憶在瀏覽器中。
+        </div>
+
+        <div class="key-bind-row">
+          <div class="key-bind-info">
+            <span class="key-bind-title">開始 / 暫停 (結束)</span>
+            <span class="key-bind-current" id="displayStartBinding">預設：Space / ↑ / Enter</span>
+          </div>
+          <button id="bindStartBtn" class="btn-bind" type="button">設定按鍵</button>
+        </div>
+
+        <div class="key-bind-row">
+          <div class="key-bind-info">
+            <span class="key-bind-title">計圈 + 報秒</span>
+            <span class="key-bind-current" id="displayLapBinding">預設：↓ / Tab / L</span>
+          </div>
+          <button id="bindLapBtn" class="btn-bind" type="button">設定按鍵</button>
+        </div>
+
+        <div class="key-bind-row">
+          <div class="key-bind-info">
+            <span class="key-bind-title">歸零重置（非計時中）</span>
+            <span class="key-bind-current" id="displayResetBinding">預設：R</span>
+          </div>
+          <button id="bindResetBtn" class="btn-bind" type="button">設定按鍵</button>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px;">
+          <button id="resetBindingsBtn" class="btn-sm btn-danger" type="button">恢復預設按鍵</button>
+        </div>
+        <div id="lastKeyLog" class="bind-hint" style="text-align: right; color: var(--accent);"></div>
       </div>
     </section>
   </div>
@@ -516,6 +659,14 @@
     let ttsUnlocked = false;
     let speakTimer = null;
 
+    const BINDINGS_STORAGE_KEY = "stopwatch_custom_key_bindings_v1";
+    let listeningAction = null;
+    let customBindings = {
+      start: null,
+      lap: null,
+      reset: null
+    };
+
     const totalDisplay = document.getElementById("totalDisplay");
     const lapDisplay = document.getElementById("lapDisplay");
     const statusBadge = document.getElementById("statusBadge");
@@ -532,6 +683,21 @@
     const clearBtn = document.getElementById("clearBtn");
     const lapsTitle = document.getElementById("lapsTitle");
     const lapsContainer = document.getElementById("lapsContainer");
+    const toggleKeyConfigBtn = document.getElementById("toggleKeyConfigBtn");
+    const customKeysPanel = document.getElementById("customKeysPanel");
+    const keyConfigArrow = document.getElementById("keyConfigArrow");
+    const bindStartBtn = document.getElementById("bindStartBtn");
+    const bindLapBtn = document.getElementById("bindLapBtn");
+    const bindResetBtn = document.getElementById("bindResetBtn");
+    const resetBindingsBtn = document.getElementById("resetBindingsBtn");
+    const displayStartBinding = document.getElementById("displayStartBinding");
+    const displayLapBinding = document.getElementById("displayLapBinding");
+    const displayResetBinding = document.getElementById("displayResetBinding");
+    const infoStartKey = document.getElementById("infoStartKey");
+    const infoLapKey = document.getElementById("infoLapKey");
+    const infoResetKey = document.getElementById("infoResetKey");
+    const lastKeyLog = document.getElementById("lastKeyLog");
+
 
     // 載入已儲存的語速設定
     const savedRate = localStorage.getItem("stopwatch_speech_rate");
@@ -545,6 +711,100 @@
       rateValue.textContent = `${val}x`;
       localStorage.setItem("stopwatch_speech_rate", val);
     });
+
+    function getFriendlyKeyLabel(code, key) {
+      if (code === "Space" || key === " ") return "Space";
+      if (key === "ArrowUp") return "↑";
+      if (key === "ArrowDown") return "↓";
+      if (key === "ArrowLeft") return "←";
+      if (key === "ArrowRight") return "→";
+      if (code && code.startsWith("Numpad")) return code;
+      if (key && key.length === 1) return key.toUpperCase();
+      return key || code || "Unknown";
+    }
+
+    function loadBindings() {
+      try {
+        const raw = localStorage.getItem(BINDINGS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          customBindings = {
+            start: parsed.start || null,
+            lap: parsed.lap || null,
+            reset: parsed.reset || null
+          };
+        }
+      } catch (e) {
+        console.warn("Load key bindings failed:", e);
+      }
+      renderBindingUI();
+    }
+
+    function saveBindings() {
+      try {
+        localStorage.setItem(BINDINGS_STORAGE_KEY, JSON.stringify(customBindings));
+      } catch (e) {
+        console.warn("Save key bindings failed:", e);
+      }
+      renderBindingUI();
+      updateButtons();
+    }
+
+    function getStartHint() {
+      return customBindings.start ? customBindings.start.label : "Space / ↑ / Enter";
+    }
+
+    function getLapHint() {
+      return customBindings.lap ? customBindings.lap.label : "↓ / Tab / L";
+    }
+
+    function getResetHint() {
+      return customBindings.reset ? customBindings.reset.label : "R";
+    }
+
+    function renderBindingUI() {
+      displayStartBinding.textContent = customBindings.start
+        ? `已綁定：${customBindings.start.label} (${customBindings.start.code || customBindings.start.key})`
+        : "預設：Space / ↑ / Enter";
+      displayLapBinding.textContent = customBindings.lap
+        ? `已綁定：${customBindings.lap.label} (${customBindings.lap.code || customBindings.lap.key})`
+        : "預設：↓ / Tab / L";
+      displayResetBinding.textContent = customBindings.reset
+        ? `已綁定：${customBindings.reset.label} (${customBindings.reset.code || customBindings.reset.key})`
+        : "預設：R";
+
+      infoStartKey.textContent = getStartHint();
+      infoLapKey.textContent = getLapHint();
+      infoResetKey.textContent = getResetHint();
+
+      const buttons = { start: bindStartBtn, lap: bindLapBtn, reset: bindResetBtn };
+      Object.entries(buttons).forEach(([action, button]) => {
+        if (listeningAction === action) {
+          button.classList.add("listening");
+          button.textContent = "請按鍵...";
+        } else {
+          button.classList.remove("listening");
+          button.textContent = "設定按鍵";
+        }
+      });
+    }
+
+    function startListening(action) {
+      if (listeningAction === action) {
+        listeningAction = null;
+        lastKeyLog.textContent = "已取消設定";
+      } else {
+        listeningAction = action;
+        lastKeyLog.textContent = "等待接收藍牙鍵盤／實體按鍵訊號...";
+      }
+      renderBindingUI();
+    }
+
+    function matchesBinding(e, binding) {
+      if (!binding) return false;
+      if (binding.code && e.code) return e.code === binding.code;
+      return e.key === binding.key;
+    }
 
     function pad(n, len = 2) {
       return String(n).padStart(len, "0");
@@ -667,17 +927,17 @@
     function updateButtons() {
       if (isRunning) {
         startPauseBtn.classList.add("running");
-        startPauseBtn.innerHTML = `<span>暫停</span><small>Space / ↑ / Enter</small>`;
+        startPauseBtn.innerHTML = `<span>暫停</span><small>${getStartHint()}</small>`;
         lapResetBtn.classList.add("lap-mode");
-        lapResetBtn.innerHTML = `<span>計圈 + 報秒</span><small>↓ / Tab / L</small>`;
+        lapResetBtn.innerHTML = `<span>計圈 + 報秒</span><small>${getLapHint()}</small>`;
         statusBadge.textContent = "計時中";
         statusBadge.classList.add("running");
       } else {
         startPauseBtn.classList.remove("running");
         const label = elapsedBeforePause > 0 ? "繼續" : "開始";
-        startPauseBtn.innerHTML = `<span>${label}</span><small>Space / ↑ / Enter</small>`;
+        startPauseBtn.innerHTML = `<span>${label}</span><small>${getStartHint()}</small>`;
         lapResetBtn.classList.remove("lap-mode");
-        lapResetBtn.innerHTML = `<span>重置</span><small>R</small>`;
+        lapResetBtn.innerHTML = `<span>重置</span><small>${getResetHint()}</small>`;
         statusBadge.textContent = elapsedBeforePause > 0 ? "已暫停" : "待命中";
         statusBadge.classList.remove("running");
       }
@@ -845,24 +1105,84 @@
     exportCsvBtn.addEventListener("click", exportCsv);
     clearBtn.addEventListener("click", resetAll);
 
+    toggleKeyConfigBtn.addEventListener("click", () => {
+      const isOpen = customKeysPanel.classList.toggle("open");
+      keyConfigArrow.textContent = isOpen ? "▲" : "▼";
+      if (!isOpen && listeningAction) {
+        listeningAction = null;
+        renderBindingUI();
+      }
+    });
+
+    bindStartBtn.addEventListener("click", () => startListening("start"));
+    bindLapBtn.addEventListener("click", () => startListening("lap"));
+    bindResetBtn.addEventListener("click", () => startListening("reset"));
+
+    resetBindingsBtn.addEventListener("click", () => {
+      listeningAction = null;
+      customBindings = { start: null, lap: null, reset: null };
+      saveBindings();
+      lastKeyLog.textContent = "已恢復所有預設按鍵";
+    });
+
     // Keyboard & Key Mapper support
     document.addEventListener("keydown", (e) => {
+      if (listeningAction) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (e.key === "Escape") {
+          listeningAction = null;
+          lastKeyLog.textContent = "已取消按鍵設定";
+          renderBindingUI();
+          return;
+        }
+
+        const label = getFriendlyKeyLabel(e.code, e.key);
+        customBindings[listeningAction] = {
+          code: e.code || "",
+          key: e.key || "",
+          label
+        };
+        const actionNames = {
+          start: "開始 / 暫停",
+          lap: "計圈 + 報秒",
+          reset: "歸零重置"
+        };
+        lastKeyLog.textContent = `已將「${actionNames[listeningAction]}」綁定為：${label} (${e.code || e.key})`;
+        listeningAction = null;
+        saveBindings();
+        return;
+      }
+
       if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+      if (e.repeat) return;
       const key = e.key;
 
-      if (key === " " || key === "Enter" || key === "ArrowUp") {
+      const isStartHit = customBindings.start
+        ? matchesBinding(e, customBindings.start)
+        : (key === " " || key === "Enter" || key === "ArrowUp");
+      const isLapHit = customBindings.lap
+        ? matchesBinding(e, customBindings.lap)
+        : (key === "ArrowDown" || key === "Tab" || key.toLowerCase() === "l");
+      const isResetHit = customBindings.reset
+        ? matchesBinding(e, customBindings.reset)
+        : key.toLowerCase() === "r";
+
+      if (isStartHit) {
         e.preventDefault();
         toggleStartPause();
-      } else if (key === "ArrowDown" || key === "Tab" || key.toLowerCase() === "l") {
+      } else if (isLapHit) {
         e.preventDefault();
         if (isRunning) recordLap();
-      } else if (key.toLowerCase() === "r") {
+      } else if (isResetHit) {
         e.preventDefault();
         if (!isRunning) resetAll();
       }
     });
 
     // Initial render
+    loadBindings();
     updateButtons();
     updateDisplay();
   </script>
